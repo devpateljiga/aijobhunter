@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI-Powered Career Assistant Web Application for Graduates - a final year project prototype for CV analysis, job matching, cover letters, interviews, applications, feedback, and admin evaluation."
+    />
+    <title>AI Career Assistant</title>
+    <style>
+      :root {
+        --blue: #2563eb;
+        --blue-dark: #1e3a8a;
+        --violet: #7c3aed;
+        --green: #047857;
+        --ink: #111827;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --soft: #f8fafc;
+        --soft-blue: #eff6ff;
+        --soft-violet: #f5f3ff;
+        --surface: #ffffff;
+        --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f1f5f9;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px clamp(18px, 4vw, 64px);
+        background: rgba(255, 255, 255, 0.94);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        color: #ffffff;
+        background: linear-gradient(135deg, var(--blue), var(--violet));
+      }
+
+      .site-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        color: #334155;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+
+      .site-nav a {
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+
+      .site-nav a:hover {
+        color: var(--blue);
+        background: var(--soft-blue);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 16px;
+        border-radius: 8px;
+        color: #ffffff;
+        background: var(--blue);
+        font-weight: 800;
+      }
+
+      .hero {
+        min-height: 74vh;
+        display: grid;
+        align-items: center;
+        padding: 92px clamp(18px, 5vw, 80px);
+        color: #ffffff;
+        background:
+          linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(30, 58, 138, 0.72), rgba(15, 23, 42, 0.22)),
+          url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=80") center / cover;
+      }
+
+      .hero-inner {
+        max-width: 860px;
+      }
+
+      .eyebrow {
+        color: #bfdbfe;
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .section .eyebrow {
+        color: var(--blue);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        overflow-wrap: anywhere;
+      }
+
+      h1 {
+        margin: 14px 0 18px;
+        font-size: clamp(2.2rem, 6vw, 4.6rem);
+        line-height: 1.04;
+      }
+
+      h2 {
+        margin: 8px 0 12px;
+        font-size: clamp(1.7rem, 3vw, 2.35rem);
+        line-height: 1.16;
+      }
+
+      h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+
+      p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .hero p {
+        max-width: 720px;
+        color: #e2e8f0;
+        font-size: 1.1rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 16px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 8px;
+        color: #ffffff;
+        font-weight: 800;
+      }
+
+      .section {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 70px clamp(18px, 4vw, 32px);
+      }
+
+      .section-heading {
+        max-width: 760px;
+        margin-bottom: 28px;
+      }
+
+      .grid,
+      .metric-grid,
+      .two-column,
+      .three-column {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .two-column {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .three-column {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card,
+      .panel,
+      .metric,
+      .job-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .card,
+      .panel,
+      .job-card {
+        padding: 22px;
+      }
+
+      .card-icon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-bottom: 14px;
+        border-radius: 8px;
+        color: var(--blue);
+        background: var(--soft-blue);
+        font-weight: 900;
+      }
+
+      .metric {
+        min-height: 128px;
+        padding: 18px;
+      }
+
+      .metric span {
+        color: var(--blue);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.75rem;
+      }
+
+      .dashboard-band {
+        background: #ffffff;
+        border-block: 1px solid var(--line);
+      }
+
+      .fake-sidebar-layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        min-height: 560px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+      }
+
+      .fake-sidebar {
+        padding: 20px;
+        color: #cbd5e1;
+        background: #0f172a;
+      }
+
+      .fake-sidebar strong {
+        display: block;
+        margin-bottom: 18px;
+        color: #ffffff;
+      }
+
+      .fake-sidebar span {
+        display: block;
+        margin: 8px 0;
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(37, 99, 235, 0.2);
+      }
+
+      .fake-content {
+        padding: 22px;
+        background: #f8fafc;
+      }
+
+      .progress {
+        height: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e2e8f0;
+      }
+
+      .progress span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--blue);
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: #1d4ed8;
+        background: var(--soft-blue);
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .badge.purple {
+        color: #6d28d9;
+        background: var(--soft-violet);
+      }
+
+      .list {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .job-card {
+        display: grid;
+        gap: 12px;
+      }
+
+      .job-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .match {
+        display: grid;
+        place-items: center;
+        min-width: 64px;
+        min-height: 38px;
+        border-radius: 999px;
+        color: #ffffff;
+        background: var(--green);
+        font-weight: 900;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+
+      th {
+        background: var(--soft);
+      }
+
+      .letter {
+        white-space: pre-wrap;
+        min-height: 300px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        color: #334155;
+        line-height: 1.6;
+      }
+
+      .demo-box {
+        display: grid;
+        gap: 8px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft-blue);
+      }
+
+      .footer {
+        padding: 34px clamp(18px, 4vw, 64px);
+        color: #cbd5e1;
+        background: #0f172a;
+      }
+
+      @media (max-width: 1120px) {
+        .grid,
+        .metric-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .two-column,
+        .three-column,
+        .fake-sidebar-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .fake-sidebar {
+          display: none;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .site-header {
+          position: static;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .site-nav {
+          justify-content: flex-start;
+        }
+
+        .grid,
+        .metric-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: auto;
+          padding-top: 70px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <header class="site-header">
+        <a class="brand" href="#home">
+          <span class="brand-mark">AI</span>
+          <span>AI Career Assistant</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#cv">CV Analysis</a>
+          <a href="#jobs">Jobs</a>
+          <a href="#admin">Admin</a>
+          <a href="client-app.html">Client App</a>
+          <a href="#run">Run App</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" id="home">
+          <div class="hero-inner">
+            <span class="eyebrow">Final Year Computer Science Project</span>
+            <h1>AI-Powered Career Assistant Web Application for Graduates</h1>
+            <p>
+              A professional web-based prototype that helps university graduates improve CVs,
+              match skills with suitable jobs, generate cover letters, prepare for interviews,
+              track applications, and evaluate the system.
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="client-app.html">Open Client App</a>
+              <a class="secondary-button" href="#dashboard">View Website Preview</a>
+              <a class="secondary-button" href="#run">How to Run Full App</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="features">
+          <div class="section-heading">
+            <span class="eyebrow">Core features</span>
+            <h2>Everything required for a complete final-year project demo</h2>
+            <p>
+              This static index page previews the whole website. When the React app is run with Vite,
+              it replaces this preview with the full working frontend connected to the Express and SQLite backend.
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <div class="card-icon">CV</div>
+              <h3>CV Upload and Analysis</h3>
+              <p>Upload a CV file, paste CV text, detect skills, score CV quality, and receive ATS suggestions.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">GEN</div>
+              <h3>CV Generator</h3>
+              <p>Create an ATS-friendly graduate CV from profile, education, skills, projects, and experience inputs.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">JOB</div>
+              <h3>Job Matching</h3>
+              <p>Compare detected CV skills against graduate job requirements and explain each match score.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">TXT</div>
+              <h3>Cover Letter Generator</h3>
+              <p>Create a tailored graduate-level cover letter using role, company, skills, and experience inputs.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">QA</div>
+              <h3>Interview Preparation</h3>
+              <p>Generate technical and behavioural questions with STAR method answer guidance.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="dashboard-band" id="dashboard">
+          <div class="section">
+            <div class="section-heading">
+              <span class="eyebrow">User dashboard</span>
+              <h2>Graduate dashboard preview</h2>
+            </div>
+            <div class="fake-sidebar-layout">
+              <aside class="fake-sidebar">
+                <strong>AI Career Assistant</strong>
+                <span>Dashboard</span>
+                <span>CV Analysis</span>
+                <span>CV Generator</span>
+                <span>Jobs</span>
+                <span>Cover Letter</span>
+                <span>Interview Prep</span>
+                <span>Applications</span>
+                <span>Feedback</span>
+              </aside>
+              <div class="fake-content">
+                <div class="metric-grid">
+                  <div class="metric"><span>Latest CV score</span><strong>92/100</strong><p>Rule-based readiness score</p></div>
+                  <div class="metric"><span>Top job match</span><strong>86%</strong><p>Junior Software Developer</p></div>
+                  <div class="metric"><span>Applications</span><strong>1</strong><p>Tracked job applications</p></div>
+                  <div class="metric"><span>Feedback</span><strong>5/5</strong><p>System usefulness rating</p></div>
+                  <div class="metric"><span>Mode</span><strong>Local</strong><p>No paid API keys required</p></div>
+                </div>
+                <div class="two-column" style="margin-top: 18px;">
+                  <div class="panel">
+                    <h3>CV score</h3>
+                    <div class="progress"><span style="width: 92%;"></span></div>
+                    <div class="badge-row">
+                      <span class="badge">JavaScript</span>
+                      <span class="badge">React</span>
+                      <span class="badge">SQL</span>
+                      <span class="badge">Git</span>
+                      <span class="badge">Communication</span>
+                    </div>
+                  </div>
+                  <div class="panel">
+                    <h3>Recommended jobs</h3>
+                    <p>Junior Software Developer - 86%</p>
+                    <p>Graduate Web Developer - 83%</p>
+                    <p>Frontend Developer - 71%</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="cv">
+          <div class="section-heading">
+            <span class="eyebrow">Rule-based AI logic</span>
+            <h2>CV generation, analysis, and improvement suggestions</h2>
+          </div>
+          <div class="two-column">
+            <article class="panel">
+              <h3>Detected skills</h3>
+              <div class="badge-row">
+                <span class="badge">JavaScript</span>
+                <span class="badge">React</span>
+                <span class="badge">Node.js</span>
+                <span class="badge">Express</span>
+                <span class="badge">SQL</span>
+                <span class="badge">HTML</span>
+                <span class="badge">CSS</span>
+                <span class="badge">Teamwork</span>
+              </div>
+              <h3 style="margin-top: 22px;">Missing skills</h3>
+              <div class="badge-row">
+                <span class="badge purple">Testing</span>
+                <span class="badge purple">Documentation</span>
+                <span class="badge purple">Python</span>
+              </div>
+            </article>
+            <article class="panel">
+              <h3>Recommendations</h3>
+              <ul class="list">
+                <li>Generate a structured graduate CV with Profile, Skills, Education, Projects, and Experience sections.</li>
+                <li>Add a short graduate profile tailored to the target role.</li>
+                <li>Group technical skills into Languages, Frameworks, Databases, and Tools.</li>
+                <li>Rewrite project bullets using action, technology, and result.</li>
+                <li>Use ATS keywords naturally, including project, testing, database, and communication.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="jobs">
+          <div class="section-heading">
+            <span class="eyebrow">Job recommendations</span>
+            <h2>Sample graduate jobs and match explanations</h2>
+          </div>
+          <div class="three-column">
+            <article class="job-card">
+              <div class="job-top">
+                <div>
+                  <h3>Junior Software Developer</h3>
+                  <p>BrightPath Digital - London</p>
+                </div>
+                <span class="match">86%</span>
+              </div>
+              <p>Strong match because the CV shows JavaScript, React, SQL, Git, and problem solving.</p>
+            </article>
+            <article class="job-card">
+              <div class="job-top">
+                <div>
+                  <h3>Graduate Web Developer</h3>
+                  <p>Northstar Creative Tech - Manchester</p>
+                </div>
+                <span class="match">83%</span>
+              </div>
+              <p>Good overlap with HTML, CSS, JavaScript, React, accessibility, and communication.</p>
+            </article>
+            <article class="job-card">
+              <div class="job-top">
+                <div>
+                  <h3>Data Analyst</h3>
+                  <p>InsightWorks Analytics - Birmingham</p>
+                </div>
+                <span class="match">50%</span>
+              </div>
+              <p>Moderate match through SQL and communication. Python and Power BI should be strengthened.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-heading">
+            <span class="eyebrow">Application tools</span>
+            <h2>Cover letter, interview preparation, tracker, and feedback</h2>
+          </div>
+          <div class="two-column">
+            <article class="panel">
+              <h3>Generated cover letter sample</h3>
+              <div class="letter">Dear Hiring Manager,
+
+I am writing to apply for the Junior Software Developer position at BrightPath Digital. As a motivated Computer Science graduate, I am keen to apply my technical knowledge, continue learning, and contribute to meaningful software projects.
+
+My background includes React development, SQL database work, teamwork, communication, and a final year project focused on an AI-powered career assistant.
+
+Yours sincerely,
+Graduate Demo Student</div>
+            </article>
+            <article class="panel">
+              <h3>Interview preparation</h3>
+              <ul class="list">
+                <li>How have you used React in a project or coursework task?</li>
+                <li>How would you test that your solution works correctly?</li>
+                <li>Tell me about a time you worked successfully in a team.</li>
+                <li>Use STAR: Situation, Task, Action, Result.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="admin">
+          <div class="section-heading">
+            <span class="eyebrow">Admin and evaluation</span>
+            <h2>Admin dashboard, job management, and report metrics</h2>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><span>Users</span><strong>2</strong><p>Graduate and admin demo users</p></div>
+            <div class="metric"><span>CV analyses</span><strong>1</strong><p>Seeded starter analysis</p></div>
+            <div class="metric"><span>Average CV score</span><strong>92</strong><p>Out of 100</p></div>
+            <div class="metric"><span>Average job match</span><strong>64%</strong><p>Across recommendations</p></div>
+            <div class="metric"><span>Feedback rating</span><strong>5/5</strong><p>Stored in SQLite</p></div>
+          </div>
+          <div class="panel" style="margin-top: 18px;">
+            <h3>Jobs management table preview</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Job title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Required skills</th>
+                    <th>Admin actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Junior Software Developer</td>
+                    <td>BrightPath Digital</td>
+                    <td>London, UK</td>
+                    <td>JavaScript, React, SQL, Git</td>
+                    <td>Add, edit, delete</td>
+                  </tr>
+                  <tr>
+                    <td>Cyber Security Graduate</td>
+                    <td>SecureFuture Labs</td>
+                    <td>Bristol, UK</td>
+                    <td>Networking, Linux, Python</td>
+                    <td>Add, edit, delete</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="run">
+          <div class="two-column">
+            <div>
+              <span class="eyebrow">Run the full working app</span>
+              <h2>This index page is now a website preview, and Vite still powers the real React app</h2>
+              <p>
+                Open this file directly for a static website preview. Install Node.js and run the commands below
+                to use the full React, Express, and SQLite application with login, database storage, and admin tools.
+              </p>
+              <p>
+                To access every feature immediately without a backend, open the standalone browser app:
+                <a href="client-app.html" style="color: var(--blue); font-weight: 900;">client-app.html</a>.
+              </p>
+            </div>
+            <div class="demo-box">
+              <strong>Commands</strong>
+              <code>npm install</code>
+              <code>npm run seed</code>
+              <code>npm run dev</code>
+              <strong>Demo logins</strong>
+              <code>Graduate: student@example.com / password123</code>
+              <code>Admin: admin@example.com / admin123</code>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <strong>AI-Powered Career Assistant Web Application for Graduates</strong>
+        <p>React frontend, Node/Express backend, SQLite database, and explainable rule-based AI matching logic.</p>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

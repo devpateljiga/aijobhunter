@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Standalone client app demo for the AI Career Assistant final year project." />
+    <title>AI Career Assistant - Client App</title>
+    <style>
+      :root {
+        --blue: #2563eb;
+        --blue-dark: #1e3a8a;
+        --violet: #7c3aed;
+        --green: #047857;
+        --red: #dc2626;
+        --ink: #111827;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --soft: #f8fafc;
+        --soft-blue: #eff6ff;
+        --soft-violet: #f5f3ff;
+        --surface: #ffffff;
+        --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f1f5f9;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 22px;
+        background: #0f172a;
+        color: #cbd5e1;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffffff;
+        font-weight: 900;
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--blue), var(--violet));
+      }
+
+      .side-note {
+        margin: 0;
+        color: #94a3b8;
+        line-height: 1.55;
+        font-size: 0.92rem;
+      }
+
+      .nav {
+        display: grid;
+        gap: 7px;
+      }
+
+      .nav button,
+      .home-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 42px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        color: #cbd5e1;
+        background: transparent;
+        text-align: left;
+        font-weight: 800;
+      }
+
+      .nav button.active,
+      .nav button:hover,
+      .home-link:hover {
+        color: #ffffff;
+        background: rgba(37, 99, 235, 0.24);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .content {
+        min-width: 0;
+        padding: 30px;
+      }
+
+      .page {
+        display: none;
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .page-heading,
+      .panel-heading,
+      .job-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .page-heading {
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        color: var(--blue);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      td,
+      th {
+        overflow-wrap: anywhere;
+      }
+
+      h1 {
+        margin: 8px 0 10px;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.1;
+      }
+
+      h2,
+      h3 {
+        margin: 0 0 10px;
+      }
+
+      p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .button,
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 8px;
+        font-weight: 800;
+      }
+
+      .button {
+        min-height: 42px;
+        padding: 0 16px;
+      }
+
+      .button.primary {
+        color: #ffffff;
+        background: var(--blue);
+      }
+
+      .button.secondary {
+        color: var(--blue-dark);
+        background: #ffffff;
+        border: 1px solid var(--line);
+      }
+
+      .button.full {
+        width: 100%;
+      }
+
+      .icon-button {
+        width: 38px;
+        height: 38px;
+        color: var(--blue-dark);
+        background: var(--soft-blue);
+      }
+
+      .icon-button.danger {
+        color: var(--red);
+        background: #fee2e2;
+      }
+
+      .button-row,
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .metrics-grid,
+      .two-column,
+      .three-column,
+      .job-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 20px;
+      }
+
+      .two-column {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      }
+
+      .three-column {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .panel,
+      .metric-card,
+      .job-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .panel,
+      .job-card {
+        padding: 22px;
+      }
+
+      .metric-card {
+        min-height: 126px;
+        padding: 18px;
+      }
+
+      .metric-card span {
+        color: var(--blue);
+        font-size: 0.78rem;
+        font-weight: 900;
+        text-transform: uppercase;
+      }
+
+      .metric-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.8rem;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: #334155;
+        font-weight: 800;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--ink);
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 3px solid rgba(37, 99, 235, 0.18);
+        border-color: var(--blue);
+      }
+
+      .progress {
+        height: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e2e8f0;
+      }
+
+      .progress span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--blue);
+      }
+
+      .score-ring {
+        width: 144px;
+        height: 144px;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        margin: 0 auto 20px;
+        border: 12px solid var(--soft-blue);
+        border-top-color: var(--blue);
+        border-radius: 50%;
+      }
+
+      .score-ring strong {
+        font-size: 2.35rem;
+      }
+
+      .score-ring span {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .badge-row {
+        margin: 10px 0 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: #1d4ed8;
+        background: var(--soft-blue);
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .badge.purple {
+        color: #6d28d9;
+        background: var(--soft-violet);
+      }
+
+      .badge.green {
+        color: #047857;
+        background: #d1fae5;
+      }
+
+      .clean-list {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .match-pill {
+        display: grid;
+        place-items: center;
+        min-width: 64px;
+        min-height: 38px;
+        border-radius: 999px;
+        color: #ffffff;
+        background: var(--green);
+        font-weight: 900;
+      }
+
+      .letter-output {
+        min-height: 420px;
+        white-space: pre-wrap;
+        overflow: auto;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        color: #334155;
+        line-height: 1.6;
+      }
+
+      .stack-list {
+        display: grid;
+      }
+
+      .row-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .row-item:last-child {
+        border-bottom: 0;
+      }
+
+      .row-item span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--soft);
+      }
+
+      .alert {
+        display: none;
+        padding: 12px 14px;
+        border-radius: 8px;
+        color: #065f46;
+        background: #d1fae5;
+        font-weight: 800;
+      }
+
+      .alert.show {
+        display: block;
+      }
+
+      .note {
+        padding: 14px;
+        border-left: 4px solid var(--blue);
+        border-radius: 8px;
+        background: var(--soft-blue);
+      }
+
+      @media (max-width: 1120px) {
+        .metrics-grid,
+        .job-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .two-column,
+        .three-column {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 820px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+        }
+
+        .nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .content {
+          padding: 20px;
+        }
+
+        .page-heading,
+        .panel-heading,
+        .job-top,
+        .row-item {
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .metrics-grid,
+        .job-grid,
+        .nav {
+          grid-template-columns: 1fr;
+        }
+
+        .content,
+        .sidebar,
+        .panel,
+        .job-card {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a href="index.html" class="brand">
+          <span class="brand-mark">AI</span>
+          <span>Career Assistant App</span>
+        </a>
+        <p class="side-note">Standalone client demo. All data is stored in your browser for screenshots and testing.</p>
+        <nav class="nav" aria-label="Client app navigation">
+          <button class="active" data-page="dashboard">Dashboard</button>
+          <button data-page="cv">CV Analysis</button>
+          <button data-page="cv-generator">CV Generator</button>
+          <button data-page="jobs">Jobs</button>
+          <button data-page="letter">Cover Letter</button>
+          <button data-page="interview">Interview Prep</button>
+          <button data-page="applications">Applications</button>
+          <button data-page="feedback">Feedback</button>
+          <button data-page="admin">Admin / Evaluation</button>
+        </nav>
+        <div class="sidebar-footer">
+          <a class="home-link" href="index.html">Back to Website</a>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="page active" id="dashboard">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Graduate client app</span>
+              <h1>Welcome, Graduate Demo Student</h1>
+              <p>Access every prototype feature from one browser-based app page.</p>
+            </div>
+            <button class="button primary" data-jump="cv">Analyse CV</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card"><span>Latest CV score</span><strong id="dashScore">0/100</strong><p>Rule-based readiness</p></div>
+            <div class="metric-card"><span>Top job match</span><strong id="dashMatch">0%</strong><p id="dashMatchTitle">Generate recommendations</p></div>
+            <div class="metric-card"><span>Applications</span><strong id="dashApps">0</strong><p>Tracked records</p></div>
+            <div class="metric-card"><span>Feedback</span><strong id="dashFeedback">0/5</strong><p>Average rating</p></div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <div class="panel-heading"><h2>CV snapshot</h2></div>
+              <div class="progress"><span id="dashProgress" style="width: 0%;"></span></div>
+              <div id="dashSkills" class="badge-row"></div>
+              <ul id="dashTips" class="clean-list"></ul>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><h2>Recommended next actions</h2></div>
+              <ul class="clean-list">
+                <li>Run the CV analyser with your own text.</li>
+                <li>Use the CV generator to create an ATS-friendly graduate CV.</li>
+                <li>Generate job matches and inspect missing skills.</li>
+                <li>Create a cover letter for your top matched job.</li>
+                <li>Add the role to the application tracker.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="cv">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">CV analysis</span>
+              <h1>Upload or paste CV text</h1>
+              <p>This client app uses the same explainable keyword logic as the backend prototype.</p>
+            </div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <form class="form-grid" id="cvForm">
+                <label>CV file name
+                  <input id="cvFile" type="file" accept=".pdf,.doc,.docx,.txt" />
+                </label>
+                <label>Paste CV text
+                  <textarea id="cvText" rows="17"></textarea>
+                </label>
+                <button class="button primary full">Analyse CV</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="score-ring"><strong id="cvScore">0</strong><span>out of 100</span></div>
+              <h3>Detected skills</h3>
+              <div id="detectedSkills" class="badge-row"></div>
+              <h3>Missing skills</h3>
+              <div id="missingSkills" class="badge-row"></div>
+              <h3>Strengths</h3>
+              <ul id="strengths" class="clean-list"></ul>
+              <h3>Weaknesses</h3>
+              <ul id="weaknesses" class="clean-list"></ul>
+            </div>
+          </div>
+          <div class="panel" style="margin-top: 18px;">
+            <div class="three-column">
+              <div><h3>Formatting suggestions</h3><ul id="formatting" class="clean-list"></ul></div>
+              <div><h3>ATS keywords</h3><div id="atsKeywords" class="badge-row"></div></div>
+              <div><h3>Bullet improvements</h3><ul id="bulletTips" class="clean-list"></ul></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="cv-generator">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Built-in CV generator</span>
+              <h1>Create an ATS-friendly graduate CV</h1>
+              <p>Enter your details once, generate a professional CV, then send it straight into the analyser.</p>
+            </div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <form id="cvGeneratorForm" class="form-grid">
+                <label>Full name<input id="genName" value="Graduate Demo Student" required /></label>
+                <label>Email<input id="genEmail" value="student@example.com" required /></label>
+                <label>Phone<input id="genPhone" value="07123 456789" /></label>
+                <label>Location<input id="genLocation" value="London, UK" /></label>
+                <label>Target role<input id="genTargetRole" value="Junior Software Developer" required /></label>
+                <label>Professional profile<textarea id="genProfile" rows="4">Motivated Computer Science graduate with practical experience building responsive web applications, REST APIs, and database-backed systems. Interested in applying JavaScript, React, SQL, teamwork, and problem solving skills in a graduate software role.</textarea></label>
+                <label>Skills<input id="genSkills" value="JavaScript, React, Node.js, Express, SQL, HTML, CSS, Git, teamwork, communication, problem solving" /></label>
+                <label>Education<textarea id="genEducation" rows="4">BSc Computer Science, Final Year Student
+Final year project: AI-Powered Career Assistant Web Application for Graduates</textarea></label>
+                <label>Projects<textarea id="genProjects" rows="6">AI Career Assistant Web Application - Developed a React and Express prototype with SQLite storage, authentication, CV analysis, job matching, cover letter generation, interview preparation, and admin evaluation dashboards.
+Portfolio Website - Created a responsive frontend using HTML, CSS, and JavaScript to present university projects and technical skills.</textarea></label>
+                <label>Experience<textarea id="genExperience" rows="5">University Team Project - Collaborated in an agile team, documented technical decisions, presented progress to supervisors, and improved the user interface based on feedback.
+Customer Service / Part-Time Work - Communicated with customers, handled tasks under time pressure, and developed reliability and teamwork skills.</textarea></label>
+                <label>Certifications or achievements<textarea id="genCertifications" rows="3">Completed online learning in React, SQL, and web accessibility.
+Presented final year project progress during supervisor meetings.</textarea></label>
+                <button class="button primary full">Generate CV</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-heading">
+                <h2>Generated CV</h2>
+                <div class="button-row">
+                  <button class="icon-button" id="copyGeneratedCv" title="Copy CV">CP</button>
+                  <button class="icon-button" id="downloadGeneratedCv" title="Download TXT">DL</button>
+                </div>
+              </div>
+              <div id="generatedCvOutput" class="letter-output">Generated CV will appear here.</div>
+              <div class="button-row" style="margin-top: 14px;">
+                <button class="button primary" id="useGeneratedCv">Use in CV analyser</button>
+                <button class="button secondary" data-jump="cv">Open CV analysis</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="jobs">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Job recommendations</span>
+              <h1>Match CV skills to graduate jobs</h1>
+              <p>Recommendations are calculated from skill overlap and missing requirements.</p>
+            </div>
+            <button class="button primary" id="generateMatches">Generate matches</button>
+          </div>
+          <div id="jobGrid" class="job-grid"></div>
+        </section>
+
+        <section class="page" id="letter">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Cover letter generator</span>
+              <h1>Generate a tailored cover letter</h1>
+              <p>Template-based generation using graduate, company, role, skill, and experience inputs.</p>
+            </div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <form id="letterForm" class="form-grid">
+                <label>Your name<input id="letterName" value="Graduate Demo Student" /></label>
+                <label>Job title<input id="letterJob" value="Junior Software Developer" /></label>
+                <label>Company<input id="letterCompany" value="BrightPath Digital" /></label>
+                <label>Key skills<input id="letterSkills" value="JavaScript, React, SQL, teamwork, communication" /></label>
+                <label>Experience summary<textarea id="letterExperience" rows="5">a final year Computer Science project, React web development, SQL database work, and collaborative coursework</textarea></label>
+                <button class="button primary full">Generate cover letter</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-heading">
+                <h2>Generated letter</h2>
+                <div class="button-row">
+                  <button class="icon-button" id="copyLetter" title="Copy text">CP</button>
+                  <button class="icon-button" id="downloadLetter" title="Download TXT">DL</button>
+                </div>
+              </div>
+              <div id="letterOutput" class="letter-output">Generated cover letter will appear here.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="interview">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Interview preparation</span>
+              <h1>Generate interview questions</h1>
+              <p>Select a job to produce technical questions, behavioural questions, and STAR guidance.</p>
+            </div>
+            <label style="min-width: 260px;">Select job<select id="interviewJob"></select></label>
+          </div>
+          <div class="panel">
+            <div class="three-column">
+              <div><h3>Technical questions</h3><ol id="technicalQuestions" class="clean-list"></ol></div>
+              <div><h3>Behavioural questions</h3><ol id="behaviouralQuestions" class="clean-list"></ol></div>
+              <div><h3>STAR guidance</h3><ul id="starGuidance" class="clean-list"></ul><p id="answerStructure" class="note"></p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="applications">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Application tracker</span>
+              <h1>Track job applications</h1>
+              <p>Add roles, update statuses, and store notes for your job hunt.</p>
+            </div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <form id="applicationForm" class="form-grid">
+                <label>Job title<input id="appTitle" required /></label>
+                <label>Company<input id="appCompany" required /></label>
+                <label>Date applied<input id="appDate" type="date" required /></label>
+                <label>Status<select id="appStatus"><option>Saved</option><option>Applied</option><option>Interview</option><option>Rejected</option><option>Offer</option></select></label>
+                <label>Notes<textarea id="appNotes" rows="5"></textarea></label>
+                <button class="button primary full">Add application</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><h2>Applications</h2></div>
+              <div id="applicationList" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="feedback">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Feedback</span>
+              <h1>Evaluate the system</h1>
+              <p>Ratings are saved locally and appear in the evaluation dashboard.</p>
+            </div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <form id="feedbackForm" class="form-grid">
+                <label>CV analysis usefulness<select id="rateCv"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+                <label>Job recommendation accuracy<select id="rateJobs"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+                <label>Cover letter usefulness<select id="rateLetter"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+                <label>Overall experience<select id="rateOverall"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+                <label>Comments<textarea id="feedbackComments" rows="5"></textarea></label>
+                <button class="button primary full">Submit feedback</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-heading"><h2>Submitted feedback</h2></div>
+              <div id="feedbackList" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="admin">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">Admin and evaluation</span>
+              <h1>Manage jobs and view project metrics</h1>
+              <p>This local admin view supports report screenshots and demonstration metrics.</p>
+            </div>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card"><span>Users</span><strong>2</strong><p>Graduate and admin demo</p></div>
+            <div class="metric-card"><span>CV analyses</span><strong id="adminCvCount">0</strong><p>Local analysis records</p></div>
+            <div class="metric-card"><span>Average match</span><strong id="adminAvgMatch">0%</strong><p>Generated job matches</p></div>
+            <div class="metric-card"><span>Average feedback</span><strong id="adminAvgFeedback">0/5</strong><p>Submitted ratings</p></div>
+          </div>
+          <div class="two-column">
+            <div class="panel">
+              <h2>Add sample job</h2>
+              <form id="jobForm" class="form-grid">
+                <label>Job title<input id="jobTitle" required /></label>
+                <label>Company<input id="jobCompany" required /></label>
+                <label>Location<input id="jobLocation" required /></label>
+                <label>Salary range<input id="jobSalary" value="GBP 28,000 - GBP 34,000" required /></label>
+                <label>Required skills<input id="jobSkills" placeholder="React, SQL, Communication" required /></label>
+                <label>Description<textarea id="jobDescription" rows="4" required></textarea></label>
+                <button class="button primary full">Add job</button>
+              </form>
+            </div>
+            <div class="panel">
+              <h2>Jobs database</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Title</th><th>Company</th><th>Skills</th><th>Action</th></tr></thead>
+                  <tbody id="adminJobs"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="toast" class="alert" style="position: fixed; right: 20px; bottom: 20px;">Saved.</div>
+      </main>
+    </div>
+
+    <script>
+      const sampleCv = `Profile
+Computer Science graduate interested in software development and data-driven web applications.
+
+Skills
+JavaScript, React, Node.js, Express, SQL, HTML, CSS, Git, teamwork, communication, problem solving
+
+Education
+BSc Computer Science with a final year project focused on an AI-powered career assistant for graduates.
+
+Projects
+Developed a responsive React and Express web application with SQLite storage, REST API routes, authentication, and a rule-based recommendation engine. Implemented CV analysis logic to detect skills, score graduate employability, and generate job match explanations.
+
+Experience
+Collaborated in an agile university team, documented technical decisions, presented progress to supervisors, and improved the interface using feedback.`;
+
+      const defaultJobs = [
+        { id: 1, title: 'Junior Software Developer', company: 'BrightPath Digital', location: 'London, UK', requiredSkills: ['JavaScript', 'React', 'HTML', 'CSS', 'SQL', 'Git', 'Problem Solving'], description: 'Build and maintain web applications for client projects while working in an agile graduate development team.', salaryRange: 'GBP 28,000 - GBP 34,000' },
+        { id: 2, title: 'Graduate Web Developer', company: 'Northstar Creative Tech', location: 'Manchester, UK', requiredSkills: ['HTML', 'CSS', 'JavaScript', 'React', 'Accessibility', 'Communication'], description: 'Create responsive websites and improve user experiences across university, charity, and small business clients.', salaryRange: 'GBP 26,000 - GBP 31,000' },
+        { id: 3, title: 'Data Analyst', company: 'InsightWorks Analytics', location: 'Birmingham, UK', requiredSkills: ['Python', 'SQL', 'Excel', 'Data Analysis', 'Power BI', 'Communication'], description: 'Analyse datasets, prepare dashboards, and translate findings into practical recommendations.', salaryRange: 'GBP 27,000 - GBP 33,000' },
+        { id: 4, title: 'IT Support Analyst', company: 'CampusCloud Services', location: 'Leeds, UK', requiredSkills: ['Troubleshooting', 'Windows', 'Networking', 'Customer Service', 'Communication', 'Documentation'], description: 'Support users with technical issues, manage tickets, document solutions, and assist system administration.', salaryRange: 'GBP 24,000 - GBP 29,000' },
+        { id: 5, title: 'Cyber Security Graduate', company: 'SecureFuture Labs', location: 'Bristol, UK', requiredSkills: ['Cyber Security', 'Networking', 'Linux', 'Risk Assessment', 'Python', 'Problem Solving'], description: 'Assist with vulnerability assessment, security monitoring, awareness training, and incident response tasks.', salaryRange: 'GBP 30,000 - GBP 37,000' },
+        { id: 6, title: 'Business Analyst', company: 'Horizon Consulting Group', location: 'Hybrid - London', requiredSkills: ['Requirements Analysis', 'Communication', 'Stakeholder Management', 'Excel', 'Problem Solving', 'Documentation'], description: 'Gather business requirements, map processes, support workshops, and help teams deliver digital projects.', salaryRange: 'GBP 29,000 - GBP 35,000' },
+        { id: 7, title: 'Frontend Developer', company: 'PixelBridge Studio', location: 'Remote UK', requiredSkills: ['React', 'JavaScript', 'HTML', 'CSS', 'UI Design', 'Git', 'Accessibility'], description: 'Develop polished user interfaces and improve frontend performance and accessibility.', salaryRange: 'GBP 30,000 - GBP 38,000' },
+        { id: 8, title: 'Backend Developer', company: 'APIWorks Ltd', location: 'Cambridge, UK', requiredSkills: ['Node.js', 'Express', 'SQL', 'REST API', 'Git', 'Testing', 'Problem Solving'], description: 'Build REST APIs, integrate databases, write tests, and support reliable backend systems.', salaryRange: 'GBP 31,000 - GBP 39,000' }
+      ];
+
+      const skillDictionary = {
+        JavaScript: ['javascript', 'js'],
+        React: ['react', 'react.js'],
+        'Node.js': ['node.js', 'nodejs', 'node'],
+        Express: ['express'],
+        Python: ['python'],
+        SQL: ['sql', 'sqlite', 'mysql', 'postgresql'],
+        HTML: ['html'],
+        CSS: ['css'],
+        Git: ['git', 'github'],
+        Testing: ['testing', 'unit test'],
+        'REST API': ['rest api', 'rest', 'api'],
+        Excel: ['excel'],
+        'Power BI': ['power bi'],
+        'Data Analysis': ['data analysis', 'analytics'],
+        'Cyber Security': ['cyber security', 'cybersecurity'],
+        Linux: ['linux'],
+        Networking: ['networking'],
+        Troubleshooting: ['troubleshooting'],
+        Documentation: ['documentation', 'documented'],
+        Communication: ['communication', 'presented'],
+        Teamwork: ['teamwork', 'collaboration', 'collaborated'],
+        'Problem Solving': ['problem solving', 'problem-solving', 'analytical'],
+        Accessibility: ['accessibility', 'wcag'],
+        'UI Design': ['ui design', 'figma'],
+        'Risk Assessment': ['risk assessment'],
+        'Requirements Analysis': ['requirements analysis'],
+        'Stakeholder Management': ['stakeholder management']
+      };
+      const baselineSkills = ['JavaScript', 'React', 'SQL', 'Python', 'Git', 'Communication', 'Teamwork', 'Problem Solving', 'Testing', 'Documentation'];
+      const cvSections = ['profile', 'skills', 'education', 'projects', 'experience'];
+      const atsWords = ['graduate', 'developer', 'analyst', 'team', 'project', 'requirements', 'database', 'testing', 'problem solving', 'communication', 'leadership', 'implemented'];
+      const state = loadState();
+      state.jobs = Array.isArray(state.jobs) ? state.jobs : defaultJobs;
+      state.cvHistory = Array.isArray(state.cvHistory) ? state.cvHistory : [];
+      state.recommendations = Array.isArray(state.recommendations) ? state.recommendations : [];
+      state.applications = Array.isArray(state.applications) ? state.applications : [];
+      state.feedback = Array.isArray(state.feedback) ? state.feedback : [];
+      state.generatedCv = typeof state.generatedCv === 'string' ? state.generatedCv : '';
+      if (!state.analysis || !Array.isArray(state.analysis.detectedSkills)) {
+        state.analysis = analyseCv(sampleCv, 'demo-graduate-cv.txt');
+      }
+
+      document.getElementById('cvText').value = state.cvText || sampleCv;
+      document.getElementById('appDate').value = new Date().toISOString().slice(0, 10);
+
+      document.querySelectorAll('[data-page]').forEach((button) => {
+        button.addEventListener('click', () => showPage(button.dataset.page));
+      });
+      document.querySelectorAll('[data-jump]').forEach((button) => {
+        button.addEventListener('click', () => showPage(button.dataset.jump));
+      });
+
+      document.getElementById('cvForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.cvText = document.getElementById('cvText').value;
+        state.cvFileName = document.getElementById('cvFile').files[0]?.name || 'manual-cv-text';
+        state.analysis = analyseCv(state.cvText, state.cvFileName);
+        state.cvHistory.push({ ...state.analysis, createdAt: new Date().toISOString() });
+        saveState();
+        renderAll();
+        showToast('CV analysis complete.');
+      });
+
+      document.getElementById('cvGeneratorForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.generatedCv = generateGraduateCv();
+        saveState();
+        renderAll();
+        showToast('CV generated.');
+      });
+
+      document.getElementById('copyGeneratedCv').addEventListener('click', async () => {
+        const cv = state.generatedCv || generateGraduateCv();
+        await navigator.clipboard.writeText(cv);
+        showToast('Generated CV copied.');
+      });
+
+      document.getElementById('downloadGeneratedCv').addEventListener('click', () => {
+        const cv = state.generatedCv || generateGraduateCv();
+        const blob = new Blob([cv], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'generated-graduate-cv.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('useGeneratedCv').addEventListener('click', () => {
+        const cv = state.generatedCv || generateGraduateCv();
+        state.generatedCv = cv;
+        state.cvText = cv;
+        document.getElementById('cvText').value = cv;
+        state.analysis = analyseCv(cv, 'generated-graduate-cv.txt');
+        state.cvHistory.push({ ...state.analysis, createdAt: new Date().toISOString() });
+        state.recommendations = state.jobs
+          .map((job) => ({ ...matchJob(job, state.analysis.detectedSkills), job }))
+          .sort((a, b) => b.matchPercentage - a.matchPercentage);
+        saveState();
+        renderAll();
+        showPage('cv');
+        showToast('Generated CV sent to analyser.');
+      });
+
+      document.getElementById('generateMatches').addEventListener('click', () => {
+        state.recommendations = state.jobs
+          .map((job) => ({ ...matchJob(job, state.analysis.detectedSkills), job }))
+          .sort((a, b) => b.matchPercentage - a.matchPercentage);
+        saveState();
+        renderAll();
+        showToast('Job matches generated.');
+      });
+
+      document.getElementById('letterForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.coverLetter = generateCoverLetter();
+        saveState();
+        renderAll();
+        showToast('Cover letter generated.');
+      });
+
+      document.getElementById('copyLetter').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(state.coverLetter || document.getElementById('letterOutput').textContent);
+        showToast('Cover letter copied.');
+      });
+
+      document.getElementById('downloadLetter').addEventListener('click', () => {
+        const blob = new Blob([state.coverLetter || document.getElementById('letterOutput').textContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'cover-letter.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('interviewJob').addEventListener('change', renderInterview);
+
+      document.getElementById('applicationForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.applications.push({
+          id: Date.now(),
+          title: document.getElementById('appTitle').value,
+          company: document.getElementById('appCompany').value,
+          date: document.getElementById('appDate').value,
+          status: document.getElementById('appStatus').value,
+          notes: document.getElementById('appNotes').value
+        });
+        event.target.reset();
+        document.getElementById('appDate').value = new Date().toISOString().slice(0, 10);
+        saveState();
+        renderAll();
+        showToast('Application added.');
+      });
+
+      document.getElementById('feedbackForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.feedback.push({
+          id: Date.now(),
+          cv: Number(document.getElementById('rateCv').value),
+          jobs: Number(document.getElementById('rateJobs').value),
+          letter: Number(document.getElementById('rateLetter').value),
+          overall: Number(document.getElementById('rateOverall').value),
+          comments: document.getElementById('feedbackComments').value,
+          createdAt: new Date().toISOString()
+        });
+        document.getElementById('feedbackComments').value = '';
+        saveState();
+        renderAll();
+        showToast('Feedback submitted.');
+      });
+
+      document.getElementById('jobForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.jobs.push({
+          id: Date.now(),
+          title: document.getElementById('jobTitle').value,
+          company: document.getElementById('jobCompany').value,
+          location: document.getElementById('jobLocation').value,
+          salaryRange: document.getElementById('jobSalary').value,
+          requiredSkills: document.getElementById('jobSkills').value.split(',').map((skill) => skill.trim()).filter(Boolean),
+          description: document.getElementById('jobDescription').value
+        });
+        event.target.reset();
+        document.getElementById('jobSalary').value = 'GBP 28,000 - GBP 34,000';
+        saveState();
+        renderAll();
+        showToast('Job added.');
+      });
+
+      function loadState() {
+        const stored = localStorage.getItem('careerAssistantClientApp');
+        if (stored) return JSON.parse(stored);
+        const initialAnalysis = {
+          score: 0,
+          detectedSkills: [],
+          missingSkills: baselineSkills,
+          strengths: [],
+          weaknesses: ['Run the CV analyser to generate report-ready results.'],
+          formatting: [],
+          atsKeywords: [],
+          bulletTips: []
+        };
+        return {
+          cvText: sampleCv,
+          cvFileName: 'demo-graduate-cv.txt',
+          analysis: initialAnalysis,
+          cvHistory: [],
+          jobs: defaultJobs,
+          recommendations: [],
+          generatedCv: '',
+          coverLetter: '',
+          applications: [{ id: 1, title: 'Junior Software Developer', company: 'BrightPath Digital', date: '2026-05-01', status: 'Interview', notes: 'Prepare React, SQL, and teamwork STAR examples.' }],
+          feedback: [{ id: 1, cv: 5, jobs: 4, letter: 5, overall: 5, comments: 'Useful for understanding CV gaps and preparing graduate applications.' }]
+        };
+      }
+
+      function saveState() {
+        localStorage.setItem('careerAssistantClientApp', JSON.stringify(state));
+      }
+
+      function showPage(pageId) {
+        document.querySelectorAll('.page').forEach((page) => page.classList.toggle('active', page.id === pageId));
+        document.querySelectorAll('[data-page]').forEach((button) => button.classList.toggle('active', button.dataset.page === pageId));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function normalise(text) {
+        return String(text || '').toLowerCase().replace(/[^\w+#./ -]/g, ' ');
+      }
+
+      function includesPhrase(text, phrase) {
+        return new RegExp('(^|\\W)' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\W|$)', 'i').test(text);
+      }
+
+      function extractSkills(text) {
+        const lower = normalise(text);
+        return Object.entries(skillDictionary)
+          .filter(([, aliases]) => aliases.some((alias) => includesPhrase(lower, alias)))
+          .map(([skill]) => skill);
+      }
+
+      function analyseCv(text, fileName) {
+        const clean = String(text || '').trim();
+        const detectedSkills = extractSkills(clean);
+        const lower = normalise(clean);
+        const sections = cvSections.filter((section) => includesPhrase(lower, section));
+        const missingSections = cvSections.filter((section) => !sections.includes(section));
+        const atsKeywords = atsWords.filter((word) => includesPhrase(lower, word));
+        const actionWords = ['built', 'developed', 'implemented', 'designed', 'analysed', 'improved', 'managed', 'created', 'led', 'tested']
+          .filter((word) => includesPhrase(lower, word));
+        const words = clean.split(/\s+/).filter(Boolean).length;
+        const score = Math.min(100,
+          Math.min(30, detectedSkills.length * 4) +
+          Math.round((sections.length / cvSections.length) * 20) +
+          Math.min(20, atsKeywords.length * 2) +
+          (words >= 120 && words <= 900 ? 15 : words >= 60 ? 10 : 5) +
+          Math.min(15, actionWords.length * 3)
+        );
+        const missingSkills = baselineSkills.filter((skill) => !detectedSkills.includes(skill)).slice(0, 7);
+        return {
+          fileName,
+          score,
+          detectedSkills,
+          missingSkills,
+          atsKeywords,
+          strengths: [
+            detectedSkills.length >= 6 ? 'Strong range of technical and transferable skills detected.' : 'CV has a foundation that can be strengthened with more explicit skills.',
+            sections.includes('projects') ? 'Project experience is visible and supports graduate employability.' : 'Add a clearer Projects section.',
+            actionWords.length >= 4 ? 'Good use of action-oriented wording.' : 'Add more impact verbs and measurable outcomes.'
+          ],
+          weaknesses: [
+            missingSections.length ? 'Missing or unclear sections: ' + missingSections.join(', ') + '.' : 'All core CV sections are visible.',
+            detectedSkills.length < 5 ? 'Limited explicit skills were detected.' : 'Skill coverage is good; tailor it to each job advert.',
+            words < 120 ? 'CV text appears short; add more evidence and project detail.' : 'CV length is suitable for analysis.'
+          ],
+          formatting: [
+            'Use clear headings such as Profile, Skills, Education, Projects, and Experience.',
+            'Keep bullet points concise and begin them with action verbs.',
+            'Include measurable outcomes where possible.'
+          ],
+          bulletTips: [
+            'Before: Worked on a website project. After: Developed a responsive React website with reusable components and improved navigation.',
+            'Before: Used SQL at university. After: Designed SQL queries to clean, filter, and analyse structured coursework datasets.',
+            'Before: Good team worker. After: Collaborated in a four-person agile team and presented progress weekly.'
+          ]
+        };
+      }
+
+      function matchJob(job, detectedSkills) {
+        const matchedSkills = job.requiredSkills.filter((skill) => detectedSkills.some((detected) => detected.toLowerCase() === skill.toLowerCase()));
+        const missingSkills = job.requiredSkills.filter((skill) => !matchedSkills.includes(skill));
+        const matchPercentage = job.requiredSkills.length ? Math.round((matchedSkills.length / job.requiredSkills.length) * 100) : 0;
+        const reason = matchPercentage >= 75
+          ? 'Strong match because your CV shows ' + matchedSkills.slice(0, 4).join(', ') + '.'
+          : matchPercentage >= 45
+            ? 'Moderate match. Strengthen ' + missingSkills.slice(0, 3).join(', ') + '.'
+            : 'Stretch match. Focus on missing skills before applying.';
+        return { matchPercentage, matchedSkills, missingSkills, reason };
+      }
+
+      function splitLines(value) {
+        return String(value || '')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean);
+      }
+
+      function splitSkills(value) {
+        return String(value || '')
+          .split(',')
+          .map((skill) => skill.trim())
+          .filter(Boolean);
+      }
+
+      function bulletList(lines) {
+        return lines.map((line) => '- ' + line).join('\n');
+      }
+
+      function generateGraduateCv() {
+        const name = document.getElementById('genName').value || 'Graduate Applicant';
+        const email = document.getElementById('genEmail').value || 'student@example.com';
+        const phone = document.getElementById('genPhone').value || 'Phone available on request';
+        const location = document.getElementById('genLocation').value || 'United Kingdom';
+        const targetRole = document.getElementById('genTargetRole').value || 'Graduate Role';
+        const profile = document.getElementById('genProfile').value || 'Motivated graduate with technical and transferable skills.';
+        const skills = splitSkills(document.getElementById('genSkills').value);
+        const education = splitLines(document.getElementById('genEducation').value);
+        const projects = splitLines(document.getElementById('genProjects').value);
+        const experience = splitLines(document.getElementById('genExperience').value);
+        const certifications = splitLines(document.getElementById('genCertifications').value);
+
+        return `${name}
+${email} | ${phone} | ${location}
+Target Role: ${targetRole}
+
+PROFILE
+${profile}
+
+KEY SKILLS
+${skills.join(' | ')}
+
+EDUCATION
+${bulletList(education)}
+
+PROJECTS
+${bulletList(projects)}
+
+EXPERIENCE
+${bulletList(experience)}
+
+CERTIFICATIONS AND ACHIEVEMENTS
+${bulletList(certifications)}
+
+ADDITIONAL INFORMATION
+- Available for graduate-level opportunities in ${targetRole}.
+- Strong interest in continuous learning, teamwork, communication, and practical problem solving.`;
+      }
+
+      function generateCoverLetter() {
+        const name = document.getElementById('letterName').value || 'Graduate Applicant';
+        const job = document.getElementById('letterJob').value || 'Graduate Role';
+        const company = document.getElementById('letterCompany').value || 'your organisation';
+        const skills = document.getElementById('letterSkills').value || 'communication, problem solving, and technical learning';
+        const experience = document.getElementById('letterExperience').value || 'academic projects, teamwork, and technical learning';
+        return `Dear Hiring Manager,
+
+I am writing to apply for the ${job} position at ${company}. As a motivated graduate, I am keen to begin my career in a role where I can apply my technical knowledge, continue learning, and contribute to meaningful projects.
+
+My background includes ${experience}. Through these experiences, I have developed strengths in ${skills}. I am particularly confident in my ability to learn quickly, communicate clearly with team members, and approach problems in a structured way.
+
+I am interested in ${company} because the ${job} role offers the opportunity to contribute to practical work while developing professionally. I would welcome the chance to bring enthusiasm, reliability, and a graduate perspective to your team.
+
+Thank you for considering my application. I look forward to the opportunity to discuss how my skills and potential align with this role.
+
+Yours sincerely,
+${name}`;
+      }
+
+      function interviewGuide(job) {
+        const technical = job.requiredSkills.slice(0, 5).map((skill) => 'How have you used ' + skill + ' in a project, coursework, or practical task?');
+        while (technical.length < 5) technical.push('How would you test that your solution works correctly?');
+        return {
+          technical,
+          behavioural: [
+            'Tell me about a time you worked successfully in a team.',
+            'Describe a time you solved a difficult problem.',
+            'Give an example of how you handled feedback.',
+            'Tell me about a time you had to manage competing deadlines.',
+            'Describe a situation where you communicated a complex idea clearly.'
+          ],
+          star: ['Situation: Briefly describe the context.', 'Task: Explain your responsibility or goal.', 'Action: Focus on the specific steps you took.', 'Result: End with the outcome, learning, or measurable impact.'],
+          structure: 'Choose an example from coursework, a project, work experience, or volunteering. Connect your action to the required skills, then finish with what you learned.'
+        };
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderCv();
+        renderJobs();
+        renderInterviewOptions();
+        renderInterview();
+        renderApplications();
+        renderFeedback();
+        renderAdmin();
+        document.getElementById('generatedCvOutput').textContent = state.generatedCv || 'Generated CV will appear here.';
+        document.getElementById('letterOutput').textContent = state.coverLetter || 'Generated cover letter will appear here.';
+      }
+
+      function renderDashboard() {
+        const analysis = state.analysis;
+        const topMatch = state.recommendations[0];
+        const feedbackAverage = average(state.feedback.map((item) => item.overall));
+        document.getElementById('dashScore').textContent = analysis.score + '/100';
+        document.getElementById('dashProgress').style.width = analysis.score + '%';
+        document.getElementById('dashMatch').textContent = topMatch ? topMatch.matchPercentage + '%' : '0%';
+        document.getElementById('dashMatchTitle').textContent = topMatch ? topMatch.job.title : 'Generate recommendations';
+        document.getElementById('dashApps').textContent = state.applications.length;
+        document.getElementById('dashFeedback').textContent = feedbackAverage.toFixed(1) + '/5';
+        renderBadges('dashSkills', analysis.detectedSkills.slice(0, 8));
+        renderList('dashTips', analysis.weaknesses.slice(0, 3));
+      }
+
+      function renderCv() {
+        const analysis = state.analysis;
+        document.getElementById('cvScore').textContent = analysis.score;
+        renderBadges('detectedSkills', analysis.detectedSkills);
+        renderBadges('missingSkills', analysis.missingSkills, 'purple');
+        renderBadges('atsKeywords', analysis.atsKeywords, 'purple');
+        renderList('strengths', analysis.strengths);
+        renderList('weaknesses', analysis.weaknesses);
+        renderList('formatting', analysis.formatting);
+        renderList('bulletTips', analysis.bulletTips);
+      }
+
+      function renderJobs() {
+        const matches = state.recommendations.length ? state.recommendations : state.jobs.map((job) => ({ ...matchJob(job, state.analysis.detectedSkills), job }));
+        document.getElementById('jobGrid').innerHTML = matches.map((rec) => `
+          <article class="job-card">
+            <div class="job-top">
+              <div><h2>${escapeHtml(rec.job.title)}</h2><p>${escapeHtml(rec.job.company)} - ${escapeHtml(rec.job.location)}</p></div>
+              <span class="match-pill">${rec.matchPercentage}%</span>
+            </div>
+            <p>${escapeHtml(rec.job.description)}</p>
+            <strong>${escapeHtml(rec.job.salaryRange)}</strong>
+            <div class="badge-row">${rec.job.requiredSkills.map((skill) => `<span class="badge">${escapeHtml(skill)}</span>`).join('')}</div>
+            <p><strong>Matched:</strong> ${escapeHtml(rec.matchedSkills.join(', ') || 'No direct match yet')}</p>
+            <p><strong>Missing:</strong> ${escapeHtml(rec.missingSkills.join(', ') || 'No major skill gaps')}</p>
+            <p>${escapeHtml(rec.reason)}</p>
+          </article>
+        `).join('');
+      }
+
+      function renderInterviewOptions() {
+        const select = document.getElementById('interviewJob');
+        const current = select.value || String(state.jobs[0]?.id || '');
+        select.innerHTML = state.jobs.map((job) => `<option value="${job.id}">${escapeHtml(job.title)}</option>`).join('');
+        select.value = current;
+      }
+
+      function renderInterview() {
+        const jobId = Number(document.getElementById('interviewJob').value) || state.jobs[0]?.id;
+        const job = state.jobs.find((item) => item.id === jobId) || state.jobs[0];
+        if (!job) return;
+        const guide = interviewGuide(job);
+        renderList('technicalQuestions', guide.technical, '', 'li');
+        renderList('behaviouralQuestions', guide.behavioural, '', 'li');
+        renderList('starGuidance', guide.star);
+        document.getElementById('answerStructure').textContent = guide.structure;
+      }
+
+      function renderApplications() {
+        document.getElementById('applicationList').innerHTML = state.applications.map((application) => `
+          <div class="row-item">
+            <div><strong>${escapeHtml(application.title)}</strong><span>${escapeHtml(application.company)} - ${escapeHtml(application.date)}</span><p>${escapeHtml(application.notes || '')}</p></div>
+            <div class="button-row">
+              <select onchange="updateApplicationStatus(${application.id}, this.value)">
+                ${['Saved', 'Applied', 'Interview', 'Rejected', 'Offer'].map((status) => `<option ${status === application.status ? 'selected' : ''}>${status}</option>`).join('')}
+              </select>
+              <button class="icon-button danger" onclick="deleteApplication(${application.id})">X</button>
+            </div>
+          </div>
+        `).join('') || '<p>No applications yet.</p>';
+      }
+
+      function renderFeedback() {
+        document.getElementById('feedbackList').innerHTML = state.feedback.map((item) => `
+          <div class="row-item">
+            <div><strong>Overall ${item.overall}/5</strong><span>CV ${item.cv}/5 - Jobs ${item.jobs}/5 - Letter ${item.letter}/5</span><p>${escapeHtml(item.comments || '')}</p></div>
+          </div>
+        `).join('') || '<p>No feedback yet.</p>';
+      }
+
+      function renderAdmin() {
+        const avgMatch = average((state.recommendations.length ? state.recommendations : state.jobs.map((job) => matchJob(job, state.analysis.detectedSkills))).map((item) => item.matchPercentage));
+        const avgFeedback = average(state.feedback.map((item) => item.overall));
+        document.getElementById('adminCvCount').textContent = state.cvHistory.length;
+        document.getElementById('adminAvgMatch').textContent = Math.round(avgMatch) + '%';
+        document.getElementById('adminAvgFeedback').textContent = avgFeedback.toFixed(1) + '/5';
+        document.getElementById('adminJobs').innerHTML = state.jobs.map((job) => `
+          <tr>
+            <td>${escapeHtml(job.title)}</td>
+            <td>${escapeHtml(job.company)}</td>
+            <td>${job.requiredSkills.map(escapeHtml).join(', ')}</td>
+            <td><button class="icon-button danger" onclick="deleteJob(${job.id})">X</button></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderBadges(id, items, tone = '') {
+        document.getElementById(id).innerHTML = (items || []).map((item) => `<span class="badge ${tone}">${escapeHtml(item)}</span>`).join('') || '<span class="badge purple">None yet</span>';
+      }
+
+      function renderList(id, items) {
+        document.getElementById(id).innerHTML = (items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('') || '<li>No items yet.</li>';
+      }
+
+      function average(values) {
+        const clean = values.filter((value) => Number.isFinite(value));
+        return clean.length ? clean.reduce((sum, value) => sum + value, 0) / clean.length : 0;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      window.updateApplicationStatus = function updateApplicationStatus(id, status) {
+        const application = state.applications.find((item) => item.id === id);
+        if (application) application.status = status;
+        saveState();
+        renderAll();
+      };
+
+      window.deleteApplication = function deleteApplication(id) {
+        state.applications = state.applications.filter((item) => item.id !== id);
+        saveState();
+        renderAll();
+      };
+
+      window.deleteJob = function deleteJob(id) {
+        state.jobs = state.jobs.filter((item) => item.id !== id);
+        state.recommendations = [];
+        saveState();
+        renderAll();
+      };
+
+      if (!state.cvHistory.length) {
+        state.analysis = analyseCv(sampleCv, 'demo-graduate-cv.txt');
+        state.cvHistory.push({ ...state.analysis, createdAt: new Date().toISOString() });
+      }
+      if (!state.recommendations.length) {
+        state.recommendations = state.jobs.map((job) => ({ ...matchJob(job, state.analysis.detectedSkills), job })).sort((a, b) => b.matchPercentage - a.matchPercentage);
+      }
+      saveState();
+      renderAll();
+    </script>
+  </body>
+</html>
